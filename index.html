@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de Pedidos - Grupo DV</title>
+<style>
+:root{--bg:#0b0f19;--card:#151b28;--text:#f8fafc;--gold:#d4af37;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);padding:20px;}
+h1{text-align:center;color:var(--gold);}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{padding:8px;border-bottom:1px solid #333;}
+th{color:var(--gold);text-align:left;}
+select{background:#1e2533;color:var(--text);border:none;border-radius:6px;padding:6px;}
+</style>
+</head>
+<body>
+  <h1>📦 Pedidos Recebidos</h1>
+  <table id="tabela">
+    <thead>
+      <tr><th>Data</th><th>Cliente</th><th>Endereço</th><th>Itens</th><th>Pagamento</th><th>Status</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+<script>
+const URL_API = "PASTE_AQUI_SEU_WEBAPP_URL";
+
+async function carregarPedidos(){
+  const res = await fetch(`${URL_API}?acao=listarPedidos`);
+  const dados = await res.json();
+  const tbody = document.querySelector("#tabela tbody");
+  tbody.innerHTML="";
+  dados.forEach(p=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${p.Data}</td>
+      <td>${p.Nome}</td>
+      <td>${p.Endereco}</td>
+      <td>${p.Itens}</td>
+      <td>${p.Pagamento}</td>
+      <td>
+        <select onchange="atualizarStatus('${p.ID}',this.value)">
+          <option ${p.Status=='Pendente'?'selected':''}>Pendente</option>
+          <option ${p.Status=='Em preparo'?'selected':''}>Em preparo</option>
+          <option ${p.Status=='Pronto'?'selected':''}>Pronto</option>
+          <option ${p.Status=='Entregue'?'selected':''}>Entregue</option>
+        </select>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function atualizarStatus(id,valor){
+  await fetch(URL_API,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({acao:"atualizarStatus",id,valor})
+  });
+}
+
+carregarPedidos();
+</script>
+</body>
+</html>
